@@ -1,0 +1,11 @@
+# Project-specific words accepted by the cspell CI job.
+# One word per line; blank lines and lines starting with # are ignored.
+
+# Product / provider names.
+Ollama
+
+# Abbreviation used in taxonomy form field keys (taxo_submit, taxo_lang, ...).
+taxo
+
+# Arabic sample term in the glossary example on the settings form.
+الترجمة

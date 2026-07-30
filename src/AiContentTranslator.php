@@ -28,7 +28,7 @@ class AiContentTranslator {
    * Key-value collection recording which translations this module created.
    *
    * Each record contains a fingerprint of the generated translation. This lets
-   * us recognise when an editor has changed a translation originally generated
+   * us recognize when an editor has changed a translation originally generated
    * by the module.
    */
   public const MACHINE_FLAG_COLLECTION = 'ai_content_translator.machine_translations';
