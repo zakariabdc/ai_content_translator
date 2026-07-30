@@ -6,6 +6,36 @@
  */
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_help().
+ */
+function ai_content_translator_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name !== 'help.page.ai_content_translator') {
+    return NULL;
+  }
+
+  $settings = Url::fromRoute('ai_content_translator.settings')->toString();
+  $run = Url::fromRoute('ai_content_translator.run')->toString();
+
+  $output = '';
+  $output .= '<h3>' . t('About') . '</h3>';
+  $output .= '<p>' . t('AI Content Translator translates content entities (including referenced Paragraphs), taxonomy terms and interface strings into your site&#039;s languages using any OpenAI-compatible API, while preserving human translations.') . '</p>';
+  $output .= '<h3>' . t('Uses') . '</h3>';
+  $output .= '<dl>';
+  $output .= '<dt>' . t('Configuring the connection') . '</dt>';
+  $output .= '<dd>' . t('On the <a href=":settings">settings page</a>, set the API endpoint, model, token and translation prompt. The token is stored in State; a settings.php value takes precedence for production.', [':settings' => $settings]) . '</dd>';
+  $output .= '<dt>' . t('Translating a single node') . '</dt>';
+  $output .= '<dd>' . t('Edit a node and use the "Translate with AI" box, or use the "AI translation" column on the node&#039;s Translations tab.') . '</dd>';
+  $output .= '<dt>' . t('Translating in bulk') . '</dt>';
+  $output .= '<dd>' . t('Use the <a href=":run">Run translations page</a> to translate a content type, a vocabulary, or the interface strings into one or all target languages.', [':run' => $run]) . '</dd>';
+  $output .= '<dt>' . t('Preserving human translations') . '</dt>';
+  $output .= '<dd>' . t('The module fingerprints the translations it generates. A translation authored or edited by a person is never overwritten unless you explicitly choose to regenerate it.') . '</dd>';
+  $output .= '</dl>';
+  return $output;
+}
 
 /**
  * Implements hook_form_BASE_FORM_ID_alter() for node forms.
