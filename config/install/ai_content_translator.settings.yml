@@ -1,0 +1,20 @@
+api_endpoint: 'https://api.openai.com/v1/chat/completions'
+api_model: ''
+reasoning_effort: ''
+verbosity: ''
+temperature: ''
+prompt_template: |
+  You are a professional translator.
+
+  Translate the JSON below into @language.
+
+  Rules:
+  - Translate ONLY the string values. Keep every JSON key, array, nesting and ordering unchanged.
+  - Keep all HTML tags, attributes, URLs, CSS classes and IDs exactly as they are.
+  - Never modify placeholders or template variables such as %s, %d, %1$s, {{ variable }}, :token or [token].
+  - Do not translate numbers, dates, currencies, e-mail addresses, or code/identifiers unless they are part of normal prose.
+  - If a value is already written in @language, return it unchanged.
+  - Preserve the exact meaning. Do not add explanations or comments.
+
+  Return ONLY valid JSON. No Markdown, no code fences, no commentary.
+glossary: ''

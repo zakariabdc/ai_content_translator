@@ -1,0 +1,23 @@
+services:
+  logger.channel.ai_content_translator:
+    parent: logger.channel_base
+    arguments: ['ai_content_translator']
+
+  ai_content_translator.translator:
+    class: Drupal\ai_content_translator\AiContentTranslator
+    arguments:
+      - '@config.factory'
+      - '@state'
+      - '@language_manager'
+      - '@entity_type.manager'
+      - '@keyvalue'
+      - '@locale.storage'
+      - '@http_client'
+      - '@logger.channel.ai_content_translator'
+      - '@theme_handler'
+      - '@extension.list.theme'
+
+  ai_content_translator.route_subscriber:
+    class: Drupal\ai_content_translator\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

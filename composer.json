@@ -1,0 +1,23 @@
+{
+    "name": "drupal/ai_content_translator",
+    "description": "Translate content entities, taxonomy terms and interface strings into a site's languages using an OpenAI-compatible API, while preserving human translations.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "keywords": [
+        "Drupal",
+        "translation",
+        "multilingual",
+        "ai",
+        "openai",
+        "localization"
+    ],
+    "homepage": "https://www.drupal.org/project/ai_content_translator",
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/ai_content_translator",
+        "source": "https://git.drupalcode.org/project/ai_content_translator"
+    },
+    "require": {
+        "php": ">=8.1",
+        "drupal/core": "^10 || ^11 || ^12"
+    }
+}

@@ -1,0 +1,10 @@
+name: 'AI Content Translator'
+type: module
+description: 'Translate content entities, taxonomy terms and interface strings into a site''s languages using an OpenAI-compatible API, while always preserving human translations.'
+core_version_requirement: ^10 || ^11 || ^12
+package: Multilingual
+configure: ai_content_translator.settings
+dependencies:
+  - drupal:language
+  - drupal:content_translation
+  - drupal:locale

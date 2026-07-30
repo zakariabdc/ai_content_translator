@@ -1,0 +1,11 @@
+ai_content_translator.settings:
+  title: 'AI Content Translator'
+  description: 'Configure the OpenAI-compatible API and translation prompt.'
+  route_name: ai_content_translator.settings
+  parent: system.admin_config_regional
+
+ai_content_translator.run:
+  title: 'Run translations (AI)'
+  description: 'Bulk-translate content, taxonomy and interface strings into the site languages.'
+  route_name: ai_content_translator.run
+  parent: system.admin_config_regional

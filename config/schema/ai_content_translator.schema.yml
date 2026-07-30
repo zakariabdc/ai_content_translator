@@ -1,0 +1,25 @@
+ai_content_translator.settings:
+  type: config_object
+  label: 'AI Content Translator settings'
+  mapping:
+    api_endpoint:
+      type: string
+      label: 'API endpoint (OpenAI-compatible chat completions URL)'
+    api_model:
+      type: string
+      label: 'Model name'
+    reasoning_effort:
+      type: string
+      label: 'Reasoning effort (optional, GPT-5 family)'
+    verbosity:
+      type: string
+      label: 'Verbosity (optional, GPT-5 family)'
+    temperature:
+      type: string
+      label: 'Temperature (optional)'
+    prompt_template:
+      type: text
+      label: 'Translation prompt template'
+    glossary:
+      type: text
+      label: 'Preferred translations (glossary JSON)'

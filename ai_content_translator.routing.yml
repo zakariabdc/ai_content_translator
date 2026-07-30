@@ -1,0 +1,29 @@
+ai_content_translator.settings:
+  path: '/admin/config/regional/ai-content-translator'
+  defaults:
+    _form: '\Drupal\ai_content_translator\Form\SettingsForm'
+    _title: 'AI Content Translator settings'
+  requirements:
+    _permission: 'administer ai content translator'
+
+ai_content_translator.run:
+  path: '/admin/config/regional/ai-content-translator/run'
+  defaults:
+    _form: '\Drupal\ai_content_translator\Form\RunForm'
+    _title: 'Run translations'
+  requirements:
+    _permission: 'translate content with ai'
+
+ai_content_translator.node_translate:
+  path: '/node/{node}/ai-translate/{target}'
+  defaults:
+    _controller: '\Drupal\ai_content_translator\Controller\TranslateActionController::translate'
+    _title: 'AI translation'
+  requirements:
+    _permission: 'translate content with ai'
+    _csrf_token: 'TRUE'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node

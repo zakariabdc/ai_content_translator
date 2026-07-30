@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Install/uninstall hooks for AI Content Translator.
+ */
+
+use Drupal\ai_content_translator\AiContentTranslator;
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Removes the stored API token and the record of machine-created translations.
+ */
+function ai_content_translator_uninstall() {
+  \Drupal::state()->delete('ai_content_translator.api_token');
+  \Drupal::keyValue(AiContentTranslator::MACHINE_FLAG_COLLECTION)->deleteAll();
+}

@@ -1,0 +1,8 @@
+administer ai content translator:
+  title: 'Administer AI Content Translator'
+  description: 'Configure the API credentials, model and translation prompt.'
+  restrict access: true
+
+translate content with ai:
+  title: 'Translate content with AI'
+  description: 'Run AI translations for content, taxonomy and interface strings.'

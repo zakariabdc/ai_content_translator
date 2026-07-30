@@ -1,0 +1,141 @@
+<?php
+
+/**
+ * @file
+ * AI Content Translator: hooks and batch callbacks.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node forms.
+ *
+ * Adds a "Translate with AI" box letting editors translate the node into the
+ * missing languages when it is saved.
+ */
+function ai_content_translator_form_node_form_alter(array &$form, FormStateInterface $form_state) {
+  if (!\Drupal::currentUser()->hasPermission('translate content with ai')) {
+    return;
+  }
+
+  $node = $form_state->getFormObject()->getEntity();
+  $node_langcode = $node->language()->getId();
+
+  $options = [];
+  foreach (\Drupal::languageManager()->getLanguages() as $langcode => $language) {
+    if ($langcode !== $node_langcode && !$language->isLocked() && !$node->hasTranslation($langcode)) {
+      $options[$langcode] = $language->getName();
+    }
+  }
+  if (!$options) {
+    return;
+  }
+
+  $form['ai_content_translator'] = [
+    '#type' => 'details',
+    '#title' => t('Translate with AI'),
+    '#group' => 'advanced',
+    '#open' => TRUE,
+    '#weight' => 1000,
+  ];
+  $form['ai_content_translator']['ai_translate_langs'] = [
+    '#type' => 'checkboxes',
+    '#title' => t('Translate this content into:'),
+    '#options' => $options,
+  ];
+  $form['actions']['submit']['#submit'][] = 'ai_content_translator_node_submit';
+}
+
+/**
+ * Submit handler: translates a node into the selected languages via a batch.
+ */
+function ai_content_translator_node_submit(array &$form, FormStateInterface $form_state) {
+  $langs = array_values(array_filter($form_state->getValue('ai_translate_langs') ?: []));
+  if (!$langs) {
+    return;
+  }
+  $node = $form_state->getFormObject()->getEntity();
+
+  batch_set([
+    'title' => t('Translating content'),
+    'operations' => [
+      ['ai_content_translator_batch_node', [$node->id(), $langs, FALSE]],
+    ],
+    'finished' => 'ai_content_translator_batch_finished',
+  ]);
+}
+
+/**
+ * Batch operation: translate one node into the given languages.
+ *
+ * @param int $nid
+ *   Node id.
+ * @param string[] $langs
+ *   Target langcodes.
+ * @param bool $force
+ *   When TRUE, overwrite existing translations (including human ones).
+ * @param array $context
+ *   Batch context.
+ */
+function ai_content_translator_batch_node($nid, array $langs, $force, array &$context) {
+  $node = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
+  if ($node && $node->isTranslatable()) {
+    $translator = \Drupal::service('ai_content_translator.translator');
+    foreach ($langs as $lang) {
+      if ($force) {
+        $translator->translate($node, $lang, TRUE);
+      }
+      elseif (!$node->hasTranslation($lang)) {
+        $translator->translate($node, $lang);
+      }
+    }
+  }
+  $context['results']['count'] = ($context['results']['count'] ?? 0) + 1;
+  $context['message'] = t('Translated node @nid', ['@nid' => $nid]);
+}
+
+/**
+ * Batch operation: translate one taxonomy term into the given languages.
+ */
+function ai_content_translator_batch_term($tid, array $langs, $force, array &$context) {
+  $term = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load($tid);
+  if ($term && $term->isTranslatable()) {
+    $translator = \Drupal::service('ai_content_translator.translator');
+    foreach ($langs as $lang) {
+      if ($force) {
+        $translator->translate($term, $lang, TRUE);
+      }
+      elseif (!$term->hasTranslation($lang)) {
+        $translator->translate($term, $lang);
+      }
+    }
+  }
+  $context['results']['count'] = ($context['results']['count'] ?? 0) + 1;
+  $context['message'] = t('Translated term @tid', ['@tid' => $tid]);
+}
+
+/**
+ * Batch operation: translate interface (Twig) strings into one language.
+ */
+function ai_content_translator_batch_interface($lang, array &$context) {
+  \Drupal::service('ai_content_translator.translator')->translateInterface($lang);
+  $context['results']['count'] = ($context['results']['count'] ?? 0) + 1;
+  $context['message'] = t('Translated interface into @lang', ['@lang' => $lang]);
+}
+
+/**
+ * Finished callback for the translation batches.
+ */
+function ai_content_translator_batch_finished($success, $results, $operations) {
+  if ($success) {
+    $count = $results['count'] ?? 0;
+    \Drupal::messenger()->addStatus(\Drupal::translation()->formatPlural(
+      $count,
+      'Translation finished: 1 item processed.',
+      'Translation finished: @count items processed.'
+    ));
+  }
+  else {
+    \Drupal::messenger()->addError(t('Translation finished with errors. Check the logs (ai_content_translator channel).'));
+  }
+}
