@@ -1,0 +1,17 @@
+################
+# Drupal GitLab CI template.
+#
+# Runs on drupal.org's GitLab. Provides PHPCS (Drupal + DrupalPractice),
+# PHPStan, PHPUnit, composer validation and more against a matrix of supported
+# Drupal core versions. The $_GITLAB_TEMPLATES_REPO and $_GITLAB_TEMPLATES_REF
+# variables are provided automatically by drupal.org.
+#
+# Docs: https://www.drupal.org/docs/develop/git/using-gitlab-to-contribute-to-drupal/gitlab-ci
+################
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
