@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * and interface strings, running each through the Batch API so a progress bar
  * is shown instead of the request timing out.
  */
-class RunForm extends FormBase {
+final class RunForm extends FormBase {
 
   public function __construct(
     protected AiContentTranslator $translator,
