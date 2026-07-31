@@ -21,3 +21,8 @@ services:
     class: Drupal\ai_content_translator\Routing\RouteSubscriber
     tags:
       - { name: event_subscriber }
+
+  Drupal\ai_content_translator\Hook\AiContentTranslatorHooks:
+    arguments:
+      - '@current_user'
+      - '@language_manager'

@@ -30,7 +30,7 @@ a prompt, and translate from the UI.
 
 ## Requirements
 
-- Drupal 10, 11 or 12
+- Drupal 11.1 or newer (including Drupal 12)
 - Core modules: Language, Content Translation, Interface Translation (locale)
 - An OpenAI-compatible chat completions endpoint and API token
 

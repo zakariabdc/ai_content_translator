@@ -24,6 +24,7 @@ First public release candidate.
   box, a bulk "Run translations" admin page, and an "AI translation" column on
   each node's Translations tab.
 - API token stored in State, with a `settings.php` override for production.
-- Support for Drupal 10, 11 and 12.
+- Support for Drupal 11.1+ and Drupal 12 (hooks implemented as OOP class
+  methods with autowired services).
 
 [1.0.0-rc1]: https://github.com/zakariabdc/ai_content_translator/releases/tag/1.0.0-rc1

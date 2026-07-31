@@ -2,98 +2,11 @@
 
 /**
  * @file
- * AI Content Translator: hooks and batch callbacks.
- */
-
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Url;
-
-/**
- * Implements hook_help().
- */
-function ai_content_translator_help($route_name, RouteMatchInterface $route_match) {
-  if ($route_name !== 'help.page.ai_content_translator') {
-    return NULL;
-  }
-
-  $settings = Url::fromRoute('ai_content_translator.settings')->toString();
-  $run = Url::fromRoute('ai_content_translator.run')->toString();
-
-  $output = '';
-  $output .= '<h3>' . t('About') . '</h3>';
-  $output .= '<p>' . t('AI Content Translator translates content entities (including referenced Paragraphs), taxonomy terms and interface strings into your site&#039;s languages using any OpenAI-compatible API, while preserving human translations.') . '</p>';
-  $output .= '<h3>' . t('Uses') . '</h3>';
-  $output .= '<dl>';
-  $output .= '<dt>' . t('Configuring the connection') . '</dt>';
-  $output .= '<dd>' . t('On the <a href=":settings">settings page</a>, set the API endpoint, model, token and translation prompt. The token is stored in State; a settings.php value takes precedence for production.', [':settings' => $settings]) . '</dd>';
-  $output .= '<dt>' . t('Translating a single node') . '</dt>';
-  $output .= '<dd>' . t('Edit a node and use the "Translate with AI" box, or use the "AI translation" column on the node&#039;s Translations tab.') . '</dd>';
-  $output .= '<dt>' . t('Translating in bulk') . '</dt>';
-  $output .= '<dd>' . t('Use the <a href=":run">Run translations page</a> to translate a content type, a vocabulary, or the interface strings into one or all target languages.', [':run' => $run]) . '</dd>';
-  $output .= '<dt>' . t('Preserving human translations') . '</dt>';
-  $output .= '<dd>' . t('The module fingerprints the translations it generates. A translation authored or edited by a person is never overwritten unless you explicitly choose to regenerate it.') . '</dd>';
-  $output .= '</dl>';
-  return $output;
-}
-
-/**
- * Implements hook_form_BASE_FORM_ID_alter() for node forms.
+ * Batch callbacks for AI Content Translator.
  *
- * Adds a "Translate with AI" box letting editors translate the node into the
- * missing languages when it is saved.
+ * Hook implementations live in
+ * \Drupal\ai_content_translator\Hook\AiContentTranslatorHooks.
  */
-function ai_content_translator_form_node_form_alter(array &$form, FormStateInterface $form_state) {
-  if (!\Drupal::currentUser()->hasPermission('translate content with ai')) {
-    return;
-  }
-
-  $node = $form_state->getFormObject()->getEntity();
-  $node_langcode = $node->language()->getId();
-
-  $options = [];
-  foreach (\Drupal::languageManager()->getLanguages() as $langcode => $language) {
-    if ($langcode !== $node_langcode && !$language->isLocked() && !$node->hasTranslation($langcode)) {
-      $options[$langcode] = $language->getName();
-    }
-  }
-  if (!$options) {
-    return;
-  }
-
-  $form['ai_content_translator'] = [
-    '#type' => 'details',
-    '#title' => t('Translate with AI'),
-    '#group' => 'advanced',
-    '#open' => TRUE,
-    '#weight' => 1000,
-  ];
-  $form['ai_content_translator']['ai_translate_langs'] = [
-    '#type' => 'checkboxes',
-    '#title' => t('Translate this content into:'),
-    '#options' => $options,
-  ];
-  $form['actions']['submit']['#submit'][] = 'ai_content_translator_node_submit';
-}
-
-/**
- * Submit handler: translates a node into the selected languages via a batch.
- */
-function ai_content_translator_node_submit(array &$form, FormStateInterface $form_state) {
-  $langs = array_values(array_filter($form_state->getValue('ai_translate_langs') ?: []));
-  if (!$langs) {
-    return;
-  }
-  $node = $form_state->getFormObject()->getEntity();
-
-  batch_set([
-    'title' => t('Translating content'),
-    'operations' => [
-      ['ai_content_translator_batch_node', [$node->id(), $langs, FALSE]],
-    ],
-    'finished' => 'ai_content_translator_batch_finished',
-  ]);
-}
 
 /**
  * Batch operation: translate one node into the given languages.
@@ -126,6 +39,15 @@ function ai_content_translator_batch_node($nid, array $langs, $force, array &$co
 
 /**
  * Batch operation: translate one taxonomy term into the given languages.
+ *
+ * @param int $tid
+ *   Term id.
+ * @param string[] $langs
+ *   Target langcodes.
+ * @param bool $force
+ *   When TRUE, overwrite existing translations (including human ones).
+ * @param array $context
+ *   Batch context.
  */
 function ai_content_translator_batch_term($tid, array $langs, $force, array &$context) {
   $term = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load($tid);
@@ -146,6 +68,11 @@ function ai_content_translator_batch_term($tid, array $langs, $force, array &$co
 
 /**
  * Batch operation: translate interface (Twig) strings into one language.
+ *
+ * @param string $lang
+ *   Target langcode.
+ * @param array $context
+ *   Batch context.
  */
 function ai_content_translator_batch_interface($lang, array &$context) {
   \Drupal::service('ai_content_translator.translator')->translateInterface($lang);
