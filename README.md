@@ -48,10 +48,25 @@ drush en ai_content_translator
 Or install manually: download the repository into
 `web/modules/custom/ai_content_translator` and run `drush en ai_content_translator`.
 
-Then visit **Configuration → Regional and language → AI Content Translator**
-(`/admin/config/regional/ai-content-translator`) and set the API endpoint,
-token and model. The token is stored in State (it is not exported with your
-configuration).
+## Configuration
+
+1. Grant permissions at **People → Permissions**: *Administer AI Content
+   Translator* to roles that manage the connection, and *Translate content with
+   AI* to roles that run translations.
+2. Go to **Configuration → Regional and language → AI Content Translator**
+   (`/admin/config/regional/ai-content-translator`) and set:
+   - **API endpoint** — an OpenAI-compatible chat completions URL.
+   - **Model** — e.g. `gpt-4o-mini`, `gpt-5-mini`, or the name your endpoint expects.
+   - **API token** — stored in State, not exported with configuration. For
+     production, set it in `settings.php` instead (it takes precedence):
+     ```php
+     $settings['ai_content_translator.api_token'] = getenv('AI_CONTENT_TRANSLATOR_API_TOKEN');
+     ```
+   - **Prompt template** (uses an `@language` token) and, optionally, a
+     per-language **glossary**.
+3. Add your target languages at **Configuration → Regional and language →
+   Languages**. Every enabled language except the site default automatically
+   becomes a translation target.
 
 ## Usage
 

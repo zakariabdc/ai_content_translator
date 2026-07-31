@@ -22,9 +22,6 @@ class SettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
-    // Let the parent wire up config.factory (and typedConfigManager on newer
-    // core) so this form works across Drupal 10, 11 and 12 without pinning the
-    // constructor signature.
     $instance = parent::create($container);
     $instance->state = $container->get('state');
     return $instance;
@@ -48,8 +45,6 @@ class SettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    $config = $this->config('ai_content_translator.settings');
-
     $form['api'] = [
       '#type' => 'details',
       '#title' => $this->t('API connection'),
@@ -59,9 +54,10 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'url',
       '#title' => $this->t('API endpoint'),
       '#description' => $this->t('An OpenAI-compatible chat completions endpoint. Works with OpenAI, Azure OpenAI and local servers (e.g. Ollama, LM Studio, vLLM).'),
-      '#default_value' => $config->get('api_endpoint') ?: 'https://api.openai.com/v1/chat/completions',
+      '#config_target' => 'ai_content_translator.settings:api_endpoint',
       '#required' => TRUE,
     ];
+    // The API token lives in State (not config), so it is handled manually.
     $has_token = (bool) $this->state->get('ai_content_translator.api_token');
     $form['api']['api_token'] = [
       '#type' => 'textarea',
@@ -77,7 +73,7 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'textfield',
       '#title' => $this->t('Model'),
       '#description' => $this->t('For example: gpt-4o-mini, gpt-5-mini, or the model name your endpoint expects.'),
-      '#default_value' => $config->get('api_model'),
+      '#config_target' => 'ai_content_translator.settings:api_model',
       '#required' => TRUE,
     ];
 
@@ -90,19 +86,19 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'textfield',
       '#title' => $this->t('Reasoning effort'),
       '#description' => $this->t('e.g. minimal, low, medium, high. Sent only when set.'),
-      '#default_value' => $config->get('reasoning_effort'),
+      '#config_target' => 'ai_content_translator.settings:reasoning_effort',
     ];
     $form['params']['verbosity'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Verbosity'),
       '#description' => $this->t('e.g. low, medium, high. Sent only when set.'),
-      '#default_value' => $config->get('verbosity'),
+      '#config_target' => 'ai_content_translator.settings:verbosity',
     ];
     $form['params']['temperature'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Temperature'),
       '#description' => $this->t('A number, e.g. 0.2. Sent only when set.'),
-      '#default_value' => $config->get('temperature'),
+      '#config_target' => 'ai_content_translator.settings:temperature',
     ];
 
     $form['prompt'] = [
@@ -115,7 +111,7 @@ class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Translation prompt template'),
       '#description' => $this->t('Instructions sent to the model. Use the token %token for the target language name. The JSON payload is appended automatically.', ['%token' => '@language']),
       '#rows' => 12,
-      '#default_value' => $config->get('prompt_template'),
+      '#config_target' => 'ai_content_translator.settings:prompt_template',
       '#required' => TRUE,
     ];
     $form['prompt']['glossary'] = [
@@ -123,7 +119,7 @@ class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Preferred translations (glossary)'),
       '#description' => $this->t('Optional JSON keyed by langcode, e.g. {"ar": {"Term": "الترجمة"}}. Applied on top of the prompt. Leave empty to disable.'),
       '#rows' => 6,
-      '#default_value' => $config->get('glossary'),
+      '#config_target' => 'ai_content_translator.settings:glossary',
     ];
 
     return parent::buildForm($form, $form_state);
@@ -153,22 +149,14 @@ class SettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    // Config values are saved by the parent through #config_target; only the
+    // API token needs handling here, because it is kept in State.
     parent::submitForm($form, $form_state);
 
     $token = trim((string) $form_state->getValue('api_token'));
     if ($token !== '') {
       $this->state->set('ai_content_translator.api_token', $token);
     }
-
-    $this->config('ai_content_translator.settings')
-      ->set('api_endpoint', $form_state->getValue('api_endpoint'))
-      ->set('api_model', $form_state->getValue('api_model'))
-      ->set('reasoning_effort', $form_state->getValue('reasoning_effort'))
-      ->set('verbosity', $form_state->getValue('verbosity'))
-      ->set('temperature', $form_state->getValue('temperature'))
-      ->set('prompt_template', $form_state->getValue('prompt_template'))
-      ->set('glossary', $form_state->getValue('glossary'))
-      ->save();
   }
 
 }
