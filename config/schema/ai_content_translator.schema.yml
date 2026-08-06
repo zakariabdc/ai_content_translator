@@ -8,6 +8,9 @@ ai_content_translator.settings:
     api_model:
       type: string
       label: 'Model name'
+    request_timeout:
+      type: integer
+      label: 'Request timeout in seconds'
     reasoning_effort:
       type: string
       label: 'Reasoning effort (optional, GPT-5 family)'

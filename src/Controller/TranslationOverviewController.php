@@ -28,6 +28,15 @@ class TranslationOverviewController extends ContentTranslationController {
       return $build;
     }
 
+    // The AI translate link targets a route that requires the "translate content
+    // with ai" permission, so only render it for users who have it. The cache
+    // context makes the rendered table vary by permission, so it is never shared
+    // between users who can and cannot translate.
+    $build['#cache']['contexts'][] = 'user.permissions';
+    if (!$this->currentUser()->hasPermission('translate content with ai')) {
+      return $build;
+    }
+
     $original = $entity->getUntranslated()->language()->getId();
     $header = &$build['content_translation_overview']['#header'];
     $rows = &$build['content_translation_overview']['#rows'];

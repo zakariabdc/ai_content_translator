@@ -11,13 +11,13 @@
         "openai",
         "localization"
     ],
-    "homepage": "https://github.com/zakariabdc/ai_content_translator",
+    "homepage": "https://www.drupal.org/project/ai_content_translator",
     "support": {
-        "issues": "https://github.com/zakariabdc/ai_content_translator/issues",
-        "source": "https://github.com/zakariabdc/ai_content_translator"
+        "issues": "https://www.drupal.org/project/issues/ai_content_translator",
+        "source": "https://git.drupalcode.org/project/ai_content_translator"
     },
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.3",
         "drupal/core": "^11.1 || ^12"
     }
 }

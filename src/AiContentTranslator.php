@@ -438,6 +438,10 @@ class AiContentTranslator {
       $body['temperature'] = (float) $temperature;
     }
 
+    // LLM responses (especially with reasoning effort) routinely take longer
+    // than Guzzle's 30 second default. These calls run inside a batch, so a
+    // longer, configurable timeout is safe.
+    $timeout = (int) ($config->get('request_timeout') ?: 120);
     try {
       $response = $this->httpClient->request('POST', $endpoint, [
         'headers' => [
@@ -445,6 +449,8 @@ class AiContentTranslator {
           'Authorization' => 'Bearer ' . $token,
         ],
         'body' => json_encode($body),
+        'connect_timeout' => 10,
+        'timeout' => $timeout,
       ]);
     }
     catch (GuzzleException $e) {

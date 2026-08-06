@@ -36,17 +36,13 @@ a prompt, and translate from the UI.
 
 ## Installation
 
-Install with Composer by adding this repository as a VCS source, then requiring
-the package:
-
 ```bash
-composer config repositories.ai_content_translator vcs https://github.com/zakariabdc/ai_content_translator
-composer require drupal/ai_content_translator:dev-1.0.x
+composer require drupal/ai_content_translator
 drush en ai_content_translator
 ```
 
-Or install manually: download the repository into
-`web/modules/custom/ai_content_translator` and run `drush en ai_content_translator`.
+Or download the module into `web/modules/custom/ai_content_translator` and run
+`drush en ai_content_translator`.
 
 ## Configuration
 

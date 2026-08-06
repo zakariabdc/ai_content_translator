@@ -76,6 +76,13 @@ class SettingsForm extends ConfigFormBase {
       '#config_target' => 'ai_content_translator.settings:api_model',
       '#required' => TRUE,
     ];
+    $form['api']['request_timeout'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Request timeout (seconds)'),
+      '#description' => $this->t('How long to wait for the API to respond. Increase for large content or slow/reasoning models.'),
+      '#min' => 1,
+      '#config_target' => 'ai_content_translator.settings:request_timeout',
+    ];
 
     $form['params'] = [
       '#type' => 'details',
