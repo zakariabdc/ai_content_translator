@@ -19,12 +19,14 @@ use Drupal\Core\State\StateInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\locale\StringStorageInterface;
 use GuzzleHttp\ClientInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests safeguards in the AI translation service.
  *
  * @group ai_content_translator
  */
+#[Group('ai_content_translator')]
 class AiContentTranslatorTest extends UnitTestCase {
 
   /**
