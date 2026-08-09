@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-08-07
+
+First stable release.
+
+### Changed
+- Now requires Drupal 11.1 or 12; hooks are implemented as OOP class methods
+  (`#[Hook]`) with autowired services.
+- The settings form uses `#config_target` for configuration values.
+
+### Fixed
+- API requests use an explicit, configurable timeout (default 120 seconds), so
+  long responses inside the batch are no longer aborted at the 30 second default.
+- The "Translate (AI)" link on the Translations tab is shown only to users with
+  the "translate content with ai" permission, and the table varies by the
+  `user.permissions` cache context so it is not shared across permission sets.
+
 ## [1.0.0-rc1] - 2026-07-30
 
 First public release candidate.
@@ -27,4 +43,5 @@ First public release candidate.
 - Support for Drupal 11.1+ and Drupal 12 (hooks implemented as OOP class
   methods with autowired services).
 
+[1.0.0]: https://github.com/zakariabdc/ai_content_translator/releases/tag/1.0.0
 [1.0.0-rc1]: https://github.com/zakariabdc/ai_content_translator/releases/tag/1.0.0-rc1
